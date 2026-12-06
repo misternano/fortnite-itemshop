@@ -1,6 +1,6 @@
 /* eslint-disable camelcase */
 "use client";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import type { Item } from "@types";
 import { rarityBackground } from "@utils";
 import VBuckIcon from "./VBuckIcon";
@@ -9,7 +9,6 @@ import ItemModal from "./ItemModal";
 const ItemCard = ({ data }: { data: Item }) => {
 	const [isOpen, setIsOpen] = useState<boolean>(false);
 	const [currentImageIndex, setCurrentImageIndex] = useState<number>(0);
-	const [progress, setProgress] = useState<number>(0);
 	const intervalDuration = 7500;
 
 	const toggleModal = () => {
@@ -23,24 +22,9 @@ const ItemCard = ({ data }: { data: Item }) => {
 		`https://image.fnbr.co/lego-outfit/${data.legoAssoc}/icon.png`
 	];
 
-	useEffect(() => {
-		const intervalId = setInterval(() => {
-			setCurrentImageIndex(prevIndex => prevIndex === outfitImages.length - 1 ? 0 : prevIndex + 1);
-		}, intervalDuration);
-		return () => clearInterval(intervalId);
-	}, [outfitImages.length]);
-
-	useEffect(() => {
-		const steps = intervalDuration / 100;
-		let step = 0;
-		const intervalId = setInterval(() => {
-			step += 1;
-			setProgress((step / steps) * 100);
-			if (step >= steps) step = 0;
-		}, 100);
-
-		return () => clearInterval(intervalId);
-	}, [currentImageIndex]);
+	const nextImage = () => {
+		setCurrentImageIndex((prevIndex) => (prevIndex + 1) % outfitImages.length);
+	};
 
 	if (data.type === "lego-outfit") return null;
 
@@ -63,8 +47,10 @@ const ItemCard = ({ data }: { data: Item }) => {
 				{data.legoAssoc && (
 					<>
 						<div
-							className="absolute bottom-2 left-3 right-3 h-1 rounded-xl bg-white z-10"
-							style={{ width: `calc(${progress}% - 24px)` }}
+							key={currentImageIndex}
+							onAnimationEnd={nextImage}
+							className="absolute bottom-2 left-3 right-3 h-1 rounded-xl bg-white z-10 origin-left animate-card-progress will-change-transform"
+							style={{ animationDuration: `${intervalDuration}ms` }}
 						/>
 						<div className="absolute top-2 left-2 w-[calc(100%-16px)]">
 							<div className="w-fit mx-auto p-1.5 px-2 rounded-full flex flex-row gap-2 justify-center bg-neutral-800/25 backdrop-blur">

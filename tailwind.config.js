@@ -24,7 +24,8 @@ module.exports = {
         marquee: 'marquee 10s linear infinite',
         'fade-in': 'fade-in 200ms ease-out both',
         'fade-up': 'fade-up 400ms cubic-bezier(0.16, 1, 0.3, 1) both',
-        'modal-in': 'modal-in 280ms cubic-bezier(0.16, 1, 0.3, 1) both'
+        'modal-in': 'modal-in 280ms cubic-bezier(0.16, 1, 0.3, 1) both',
+        'card-progress': 'card-progress 7500ms linear both'
       },
       keyframes: {
         marquee: {
@@ -42,6 +43,10 @@ module.exports = {
         'modal-in': {
           '0%': { opacity: '0', transform: 'translateY(24px) scale(0.98)' },
           '100%': { opacity: '1', transform: 'translateY(0) scale(1)' }
+        },
+        'card-progress': {
+          '0%': { transform: 'scaleX(0)' },
+          '100%': { transform: 'scaleX(1)' }
         }
       },
       backgroundImage: {
