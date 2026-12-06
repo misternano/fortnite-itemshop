@@ -138,14 +138,10 @@ const ItemModal = ({ item, onClose }: ItemModalProps) => {
 								<span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: accent }} />
 								<span className={rarityText[item.rarity]}>{rarityName}</span>
 							</span>
-							<span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-neutral-300">
+							<span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-neutral-300">
+								{item.type === "bundle" && <Package size={12} className="stroke-neutral-300" />}
 								{item.readableType}
 							</span>
-							{item.type === "bundle" && (
-								<span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-neutral-300">
-									<Package size={12} className="stroke-neutral-300" /> Bundle
-								</span>
-							)}
 						</div>
 
 						<h2 id={titleId} className="mt-3 font-display text-5xl leading-[0.95] sm:text-6xl">
