@@ -1,7 +1,7 @@
 import useFetchData from "./useFetchData";
-import useClickOutside from "./useClickOutside";
+import useActiveSection from "./useActiveSection";
 
 export {
 	useFetchData,
-	useClickOutside
+	useActiveSection
 };

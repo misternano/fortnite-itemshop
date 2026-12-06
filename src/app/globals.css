@@ -1,17 +1,37 @@
-@import url("https://fonts.googleapis.com/css2?family=Jost&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Jost:wght@400;500;600;700&display=swap");
 @import url("./rarity.css");
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 * {
-    font-family: "Jost", sans-serif;
-    color: #fff;
     user-select: none;
 }
 
+html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+}
+
 body {
-    background-color: #202225;
+    font-family: "Jost", sans-serif;
+    color: #fff;
+    min-height: 100vh;
+    background-color: #0b0c12;
+    background-image:
+        radial-gradient(60rem 30rem at 10% -10%, rgb(124 58 237 / 0.18), transparent 70%),
+        radial-gradient(50rem 28rem at 95% 0%, rgb(14 165 233 / 0.12), transparent 70%),
+        radial-gradient(40rem 30rem at 50% 110%, rgb(217 70 239 / 0.08), transparent 70%);
+    background-attachment: fixed;
+}
+
+.font-display {
+    font-family: "Bebas Neue", "Jost", sans-serif;
+    letter-spacing: 0.02em;
+}
+
+::selection {
+    background: rgb(168 85 247 / 0.5);
 }
 
 ::-webkit-scrollbar {
@@ -19,28 +39,61 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #555;
+    background: #3a3b4a;
     border-radius: 9999px;
     border: 0.25rem solid transparent;
     background-clip: padding-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: rgb(66 66 66 / 0.815);
+    background: #4b4c5e;
     border-radius: 9999px;
     border: 0.25rem solid transparent;
     background-clip: padding-box;
 }
 
-.gap-bullet {
-    @apply gap-1;
+.no-scrollbar {
+    scrollbar-width: none;
 }
 
-.gap-bullet::after {
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+input::placeholder {
+    color: rgb(163 163 163 / 0.7);
+}
+
+.skeleton {
+    position: relative;
+    overflow: hidden;
+    background-color: rgb(255 255 255 / 0.05);
+}
+
+.skeleton::after {
     content: "";
-    margin-left: 0.25rem;
-    height: 5px;
-    width: 5px;
-    background: white;
-    border-radius: 100%;
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.07), transparent);
+    animation: shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .skeleton::after,
+    .animate-fade-in,
+    .animate-fade-up,
+    .animate-modal-in {
+        animation: none;
+    }
 }

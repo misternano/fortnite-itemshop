@@ -1,71 +1,10 @@
 /* eslint-disable camelcase */
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import type { Item } from "@types";
-import { useClickOutside } from "@hooks";
-import { VBuckIcon } from "@components";
-import { X } from "lucide-react";
-import { DateTime } from "luxon";
-
-export const rarityBackground: { [key: string]: string } = {
-	common: "bg-common",
-	uncommon: "bg-uncommon",
-	rare: "bg-rare",
-	epic: "bg-epic",
-	legendary: "bg-legendary",
-	frozen: "bg-frozen",
-	lava: "bg-lava",
-	dark: "bg-dark",
-	marvel: "bg-marvel",
-	dc: "bg-dc",
-	slurp: "bg-slurp",
-	shadow: "bg-shadow",
-	star_wars: "bg-starwars",
-	gaming_legends: "bg-gaming",
-	icon_series: "bg-icon",
-	lamborghini: "bg-lamborghini",
-	mclaren: "bg-mclaren"
-};
-
-export const rarityText: { [key: string]: string } = {
-	common: "text-common",
-	uncommon: "text-uncommon",
-	rare: "text-rare",
-	epic: "text-epic",
-	legendary: "text-legendary",
-	frozen: "text-frozen",
-	lava: "text-lava",
-	dark: "text-dark",
-	marvel: "text-marvel",
-	dc: "text-dc",
-	slurp: "text-slurp",
-	shadow: "text-shadow",
-	star_wars: "text-starwars",
-	gaming_legends: "text-gaming",
-	icon_series: "text-icon",
-	lamborghini: "text-lamborghini",
-	mclaren: "text-mclaren"
-};
-
-export const readableRarity: { [key: string]: string } = {
-	common: "Common",
-	uncommon: "Uncommon",
-	rare: "Rare",
-	epic: "Epic",
-	legendary: "Legendary",
-	frozen: "Frozen",
-	lava: "Lava",
-	dark: "Dark",
-	marvel: "Marvel",
-	dc: "DC",
-	slurp: "Slurp",
-	shadow: "Shadow",
-	star_wars: "Star Wars",
-	gaming_legends: "Gaming Legends",
-	icon_series: "Icon Series",
-	lamborghini: "Lamborghini",
-	mclaren: "McLaren"
-};
+import { rarityBackground } from "@utils";
+import VBuckIcon from "./VBuckIcon";
+import ItemModal from "./ItemModal";
 
 const ItemCard = ({ data }: { data: Item }) => {
 	const [isOpen, setIsOpen] = useState<boolean>(false);
@@ -73,15 +12,11 @@ const ItemCard = ({ data }: { data: Item }) => {
 	const [progress, setProgress] = useState<number>(0);
 	const intervalDuration = 7500;
 
-	const alternatingColors: string[] = ["#262626", "#222222"];
-
 	const toggleModal = () => {
 		setIsOpen((prev) => !prev);
 	};
 
-	const modalRef = useClickOutside(() => {
-		setIsOpen(false);
-	});
+	const closeModal = useCallback(() => setIsOpen(false), []);
 
 	const outfitImages = [
 		`https://image.fnbr.co/outfit/${data.id}/icon.png`,
@@ -153,117 +88,7 @@ const ItemCard = ({ data }: { data: Item }) => {
 					)}
 				</div>
 			</button>
-			{isOpen &&
-				<div className="fixed inset-0 h-full w-full bg-neutral-800/50 z-20">
-					<div ref={modalRef} className="w-[95%] sm:min-w-[400px] md:min-w-[700px] md:w-fit mx-auto p-6 pb-3 bg-neutral-800 border-2 border-[#202225] rounded-xl translate-y-10 md:translate-y-40">
-						<button
-							onClick={toggleModal}
-							className="group absolute top-2 right-2 p-2 bg-neutral-700/50 hover:bg-neutral-700/75 rounded-full transition-colors"
-						>
-							<X size="16" className="group-hover:stroke-red-400" />
-						</button>
-						<div className="flex flex-col md:flex-row items-center md:items-start gap-6">
-							<aside>
-								<div className="flex flex-col w-64 h-64 aspect-square">
-									<img
-										className={`${rarityBackground ? rarityBackground[data.rarity] : "rarity-common"} w-[256px] h-[256px] rounded-lg`}
-										src={data.images.featured ? data.images.featured : data.images.icon}
-										alt={`${data.name} ${data.readableType}`}
-									/>
-								</div>
-								{data.legoAssoc && (
-									<div className="hidden md:block">
-										<div className="flex py-1 items-center">
-											<div className="flex-grow border-t-2 border-gray-400"></div>
-											<span className="flex-shrink mx-2 text-gray-400">Available in LEGO</span>
-											<div className="flex-grow border-t-2 border-gray-400"></div>
-										</div>
-										<div className="w-fit rounded-xl mx-auto">
-											<img
-												className={`${rarityBackground ? rarityBackground[data.rarity] : "rarity-common"} w-[128px] h-[128px] rounded-lg`}
-												src={`https://image.fnbr.co/lego-outfit/${data.legoAssoc}/icon.png`}
-												alt={`${data.name} LEGO ${data.readableType}`}
-											/>
-										</div>
-									</div>
-								)}
-							</aside>
-							<div className="w-full flex flex-col gap-6 justify-self-start">
-								<div className="text-center md:text-left">
-									<h3 className="text-2xl font-bold">
-										{data.name}
-									</h3>
-									<div className="flex flex-row gap-2 items-center justify-center md:justify-start">
-										{data.priceIcon && (
-											<>
-												<div className="flex flex-row gap-bullet items-center">
-													<VBuckIcon size={20} />
-													<p>
-														{data.price}
-													</p>
-												</div>
-											</>
-										)}
-										<p>
-											<span
-												className={`${rarityText[data.rarity]}`}>{readableRarity[data.rarity]} </span>
-											{data.readableType}
-										</p>
-									</div>
-									{data.description && <p>{"\"" + data.description + "\""}</p>}
-								</div>
-								{data.history ?
-									<div>
-										<p>Occurrences: {data.history.occurrences}</p>
-										<p>First
-											Seen: {DateTime.fromISO(data.history.firstSeen).plus({ days: 1 }).toFormat("LLL d, yyyy")}</p>
-										<p>Last
-											Seen: {DateTime.fromISO(data.history.lastSeen).plus({ days: 1 }).toFormat("LLL d, yyyy")}</p>
-										<div className="mr-4 p-1 px-2 grid grid-cols-2 gap-12 bg-neutral-900 font-bold">
-											<p>Date</p>
-											<p>Days Ago</p>
-										</div>
-										<div className="max-h-32 md:max-h-52 overflow-y-scroll">
-											{data.history?.dates.sort().reverse().map((h: string, index: number) => {
-												const url = DateTime.fromISO(h, { zone: "utc" }).toFormat("MMMM-dd-yyyy");
-												const date = DateTime.utc().toFormat("yyyy MM dd");
-												const since = DateTime.fromISO(h, { zone: "utc" }).toFormat("yyyy MM dd");
-												const diff = Math.floor(Number(DateTime.fromFormat(date, "yyyy MM dd").diff(DateTime.fromFormat(since, "yyyy MM dd"), "days").toObject().days));
-												return (
-													<div
-														key={index}
-														className="grid grid-cols-2 gap-12 p-1 px-2"
-														style={{ backgroundColor: alternatingColors[index % alternatingColors.length] }}
-													>
-														<a
-															href={`https://fnbr.co/shop/${url.toLowerCase()}`}
-															target="norel noopen"
-															className="flex flex-col text-purple-400 hover:text-purple-500 underline transition-colors"
-														>
-															{DateTime.fromISO(h, { zone: "utc" }).toFormat("MMMM d, yyyy")}
-														</a>
-														<p>
-															{diff <= 0 ? "Today" : diff}
-														</p>
-													</div>
-												);
-											})}
-										</div>
-									</div>
-									:
-									<p>No history data available.</p>
-								}
-							</div>
-						</div>
-						<a
-							className="block pt-2 text-sm text-center text-purple-400 hover:text-purple-500 underline transition-colors"
-							href={`https://fnbr.co/${data.type}/${data.slug}`} target="norel noopen"
-						>
-							browse on fnbr.co
-						</a>
-					</div>
-				</div>
-			}
+			{isOpen && <ItemModal item={data} onClose={closeModal} />}
 		</>
 	);
 };

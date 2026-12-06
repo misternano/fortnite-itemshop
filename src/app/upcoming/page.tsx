@@ -1,17 +1,15 @@
+import type { Metadata } from "next";
 import { UpcomingLayout } from "@components";
+
+export const metadata: Metadata = {
+	title: "Upcoming Items · Fortnite Item Shop"
+};
 
 const Upcoming = () => {
 	return (
-		<>
-			<div className="w-[90%] mx-auto my-6">
-				<section className="flex flex-col gap-4 justify-center items-center">
-					<h2 className="w-full p-1 text-center bg-neutral-900 rounded drop-shadow">
-						Upcoming Items
-					</h2>
-					<UpcomingLayout />
-				</section>
-			</div>
-		</>
+		<main className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6 sm:py-8">
+			<UpcomingLayout />
+		</main>
 	);
 };
 

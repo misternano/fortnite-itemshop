@@ -7,7 +7,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 
 export const metadata: Metadata = {
 	title: "Fortnite Item Shop",
-	icons: ["assets/fort.png"],
+	icons: ["/assets/fort.png"],
 	description: "Fortnite item shop, resets everyday at 00:00 UTC.",
 	openGraph: {
 		type: "website",
@@ -21,9 +21,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
 	return (
 		<html lang="en">
-			<body>
+			<body className="flex min-h-screen flex-col">
 				<Navigation />
-				{children}
+				<div className="flex-1">{children}</div>
 				<Footer />
 				<Analytics />
 				<SpeedInsights />

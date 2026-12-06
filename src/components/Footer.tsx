@@ -2,16 +2,19 @@ import { Zap } from "lucide-react";
 
 const Footer = () => {
 	return (
-		<footer className="m-2 p-3 flex justify-between items-center bg-neutral-900 text-sm rounded drop-shadow-lg">
-			<p>
-				api by <a href="https://fnbr.co" target="norel noopen" className="text-center text-purple-400 hover:text-purple-500 underline transition-colors">fnbr.co</a>
-			</p>
-			<a href="https://nanos.club" target="norel noopen" className="py-1 px-2 flex flex-row gap-1 items-center bg-neutral-800 rounded hover:bg-neutral-700 transition-colors">
-				<Zap size={15} className="fill-yellow-500 stroke-yellow-500" />
-				<span>
-					nanos.club
-				</span>
-			</a>
+		<footer className="mt-16 border-t border-white/[0.06] bg-ink-950/50">
+			<div className="mx-auto flex max-w-[1600px] flex-col items-center justify-between gap-3 px-4 py-6 text-sm sm:flex-row sm:px-6">
+				<p className="text-neutral-400">
+					Shop data from{" "}
+					<a href="https://fnbr.co" target="_blank" rel="noopener noreferrer" className="text-violet-300 underline-offset-4 transition-colors hover:text-violet-200 hover:underline">
+						fnbr.co
+					</a>
+				</p>
+				<a href="https://nanos.club" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 rounded-lg border border-white/[0.06] bg-white/[0.03] px-3 py-1.5 transition-colors hover:border-white/15 hover:bg-white/[0.06]">
+					<Zap size={15} className="fill-yellow-500 stroke-yellow-500" />
+					<span>nanos.club</span>
+				</a>
+			</div>
 		</footer>
 	);
 };

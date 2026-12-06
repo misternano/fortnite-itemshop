@@ -1,59 +1,82 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Calendar, RotateCw, ShoppingCart } from "lucide-react";
-import { DateTime } from "luxon";
+import { CalendarClock, RotateCw, ShoppingBag } from "lucide-react";
+import { dayProgress, formatCountdown, msUntilReset } from "@utils";
+
+const tabs = [
+	{ href: "/", label: "Shop", icon: ShoppingBag },
+	{ href: "/upcoming", label: "Upcoming", icon: CalendarClock }
+];
 
 const Navigation = () => {
 	const pathname = usePathname();
-	const [countdown, setCountdown] = useState<string>("00:00");
-
-	const getTime = (): (string | number)[] => {
-		const hour: string = DateTime.utc().toFormat("HH");
-		const minute: string = DateTime.utc().toFormat("mm");
-		const second: string = DateTime.utc().toFormat("ss");
-		const hourReset: number = Math.abs(23 - Number(hour));
-		const minuteReset: number = Math.abs(59 - Number(minute));
-		const secondReset: number = Math.abs(60 - Number(second));
-		if (hourReset < 1)
-			return [String(minuteReset).padStart(2, "0"), String(secondReset).padStart(2, "0")];
-		return [hourReset, String(minuteReset).padStart(2, "0"), String(secondReset).padStart(2, "0")];
-	};
+	const [remaining, setRemaining] = useState<number | null>(null);
+	const [progress, setProgress] = useState<number>(0);
+	const resetAt = useRef<number>(0);
 
 	useEffect(() => {
-		setCountdown(getTime().join(":"));
-		const interval = setInterval((() => {
-			setCountdown(getTime().join(":"));
-			if (countdown === "00:00")
+		resetAt.current = Date.now() + msUntilReset();
+		const tick = () => {
+			const left = resetAt.current - Date.now();
+			if (left <= 0) {
 				window.location.reload();
-			return countdown;
-		}), 1000);
-
+				return;
+			}
+			setRemaining(left);
+			setProgress(dayProgress());
+		};
+		tick();
+		const interval = setInterval(tick, 1000);
 		return () => clearInterval(interval);
-	}, [countdown]);
+	}, []);
 
 	return (
-		<nav className="m-2 p-3 grid md:grid-cols-3 grid-cols-2 items-center text-center bg-neutral-900 rounded drop-shadow-lg">
-			<p className="order-1 flex flex-row gap-1 items-center justify-self-start bg-neutral-800 py-1 px-2 rounded">
-				<RotateCw size={15} className="stroke-purple-400" />
-				<span className="text-sm">
-					{countdown}
-				</span>
-			</p>
-			<h1 className="hidden md:block order-2 text-xl justify-self-end md:justify-self-center">
-				{DateTime.utc().toFormat("MMMM dd, yyyy")}
-			</h1>
-			<a href={pathname === "/" ? "/upcoming" : "/"} className="py-1 px-2 flex flex-row gap-1 items-center bg-neutral-800 rounded hover:bg-neutral-700 transition-colors order-3 justify-self-end">
-				{pathname === "/" ?
-					<Calendar size={15} className="stroke-purple-400" />
-					:
-					<ShoppingCart size={15} className="stroke-purple-400" />
-				}
-				<span className="text-sm">
-					{pathname === "/" ? "Upcoming" : "Shop"}
-				</span>
-			</a>
-		</nav>
+		<header className="sticky top-0 z-40 border-b border-white/[0.06] bg-ink-950/70 backdrop-blur-xl">
+			<nav className="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-3 px-4 sm:px-6">
+				<Link href="/" className="flex shrink-0 items-center gap-2.5 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-400">
+					<img src="/assets/fort.png" alt="" className="h-8 w-8 rounded-lg" />
+					<span className="hidden font-display text-2xl leading-none sm:block">
+						Item Shop
+					</span>
+				</Link>
+
+				<div className="flex items-center gap-1 rounded-xl border border-white/[0.06] bg-white/[0.03] p-1">
+					{tabs.map(({ href, label, icon: Icon }) => {
+						const active = pathname === href;
+						return (
+							<Link
+								key={href}
+								href={href}
+								{...(active ? { "aria-current": "page" as const } : {})}
+								className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 sm:px-3 text-sm font-medium transition-colors ${active ? "bg-violet-500 shadow-md shadow-violet-500/25" : "text-neutral-300 hover:bg-white/[0.06] hover:text-white"}`}
+							>
+								<Icon size={15} className={active ? "stroke-white" : "stroke-neutral-400"} />
+								{label}
+							</Link>
+						);
+					})}
+				</div>
+
+				<div
+					className="flex shrink-0 items-center gap-2 rounded-xl border border-white/[0.06] bg-white/[0.03] px-2.5 py-1.5 sm:px-3"
+					title="The shop resets every day at 00:00 UTC"
+				>
+					<RotateCw size={14} className="hidden stroke-violet-300 min-[400px]:block" />
+					<span className="hidden text-xs uppercase tracking-wider text-neutral-400 md:inline">Resets in</span>
+					<span className="font-mono text-sm tabular-nums" suppressHydrationWarning>
+						{remaining === null ? "--:--:--" : formatCountdown(remaining)}
+					</span>
+				</div>
+			</nav>
+			<div aria-hidden className="h-px w-full bg-white/[0.03]">
+				<div
+					className="h-px bg-gradient-to-r from-violet-500 via-fuchsia-400 to-sky-400 transition-[width] duration-1000 ease-linear"
+					style={{ width: `${progress * 100}%` }}
+				/>
+			</div>
+		</header>
 	);
 };
 
