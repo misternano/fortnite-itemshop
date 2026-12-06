@@ -8,6 +8,9 @@ import ItemCard from "./ItemCard";
 import PageHeader, { Stat } from "./PageHeader";
 import SearchInput from "./SearchInput";
 import StatusMessage, { ActionButton, ActionLink } from "./StatusMessage";
+import FilterMenu, { ActiveFilters } from "./FilterMenu";
+import { activeFilterCount, applyFilters, emptyFilters } from "@utils";
+import type { ItemFilters } from "@utils";
 import { ItemGridSkeleton, SkeletonBlock, itemGridClass } from "./Skeleton";
 
 interface ShopSection {
@@ -16,13 +19,10 @@ interface ShopSection {
 	items: Item[];
 }
 
-const matches = (item: Item, query: string) =>
-	[item.name, item.readableType, item.rarity.replace(/_/g, " ")]
-		.some((value) => value?.toLowerCase().includes(query));
-
 const ShopLayout = () => {
 	const { data, error, loading, retry } = useFetchData<ShopData>("shop");
 	const [query, setQuery] = useState<string>("");
+	const [filters, setFilters] = useState<ItemFilters>(emptyFilters);
 
 	// Sections keep the API's order; lego outfits are shown through their parent outfit.
 	const sections: ShopSection[] = useMemo(() => {
@@ -37,15 +37,25 @@ const ShopLayout = () => {
 	const normalized = query.trim().toLowerCase();
 	const visibleSections = useMemo(
 		() => sections
-			.map((s) => ({ ...s, items: normalized ? s.items.filter((i) => matches(i, normalized)) : s.items }))
+			.map((s) => ({ ...s, items: applyFilters(s.items, filters, normalized) }))
 			.filter((s) => s.items.length > 0),
-		[sections, normalized]
+		[sections, filters, normalized]
 	);
-
-	const totalItems = useMemo(
-		() => new Set(sections.flatMap((s) => s.items.map((i) => i.id))).size,
+	const allItems = useMemo(
+		() => Array.from(new Map(sections.flatMap((s) => s.items).map((i) => [i.id, i])).values()),
 		[sections]
 	);
+	const resultCount = useMemo(
+		() => new Set(visibleSections.flatMap((s) => s.items.map((i) => i.id))).size,
+		[visibleSections]
+	);
+	const isFiltering = Boolean(normalized) || activeFilterCount(filters) > 0;
+	const clearAll = () => {
+		setQuery("");
+		setFilters(emptyFilters);
+	};
+
+	const totalItems = allItems.length;
 	const activeSection = useActiveSection(visibleSections.map((s) => s.key));
 	const today = DateTime.utc().toFormat("cccc, LLLL d");
 
@@ -81,7 +91,10 @@ const ShopLayout = () => {
 		content = (
 			<>
 				<div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-					<SkeletonBlock className="h-10 w-full rounded-xl sm:w-80" />
+					<div className="flex gap-2">
+						<SkeletonBlock className="h-10 w-full rounded-xl sm:w-80" />
+						<SkeletonBlock className="h-10 w-24 shrink-0 rounded-xl" />
+					</div>
 					<div className="flex gap-2 overflow-hidden">
 						{[88, 120, 96, 140, 104].map((width, i) => (
 							<div key={i} aria-hidden className="skeleton h-8 shrink-0 rounded-full" style={{ width }} />
@@ -119,25 +132,38 @@ const ShopLayout = () => {
 	} else {
 		content = (
 			<>
-				<div className="sticky top-[65px] z-30 -mx-4 flex flex-col gap-3 border-b border-white/[0.04] bg-ink-950/70 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6 md:flex-row md:items-center">
-					<SearchInput value={query} onChange={setQuery} placeholder="Search by name, type or rarity" />
-					<nav aria-label="Sections" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">
-						{visibleSections.map((s) => {
-							const active = activeSection === s.key;
-							return (
-								<a
-									key={s.key}
-									href={`#${s.key}`}
-									className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-sm transition-colors ${active ? "border-violet-400/60 bg-violet-500/20" : "border-white/[0.08] bg-white/[0.03] text-neutral-300 hover:border-white/20 hover:text-white"}`}
-								>
-									{s.name}
-									<span className={`rounded-full px-1.5 text-xs ${active ? "bg-violet-400/30 text-violet-100" : "bg-white/[0.06] text-neutral-400"}`}>
-										{s.items.length}
-									</span>
-								</a>
-							);
-						})}
-					</nav>
+				<div className="sticky top-[65px] z-30 -mx-4 flex flex-col gap-3 border-b border-white/[0.04] bg-ink-950/80 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6">
+					<div className="flex flex-col gap-3 md:flex-row md:items-center">
+						<div className="flex w-full gap-2 md:w-auto">
+							<SearchInput value={query} onChange={setQuery} placeholder="Search items" />
+							<FilterMenu items={allItems} filters={filters} onChange={setFilters} resultCount={resultCount} />
+						</div>
+						<nav aria-label="Sections" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">
+							{visibleSections.map((s) => {
+								const active = activeSection === s.key;
+								return (
+									<a
+										key={s.key}
+										href={`#${s.key}`}
+										className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-sm transition-colors ${active ? "border-violet-400/60 bg-violet-500/20" : "border-white/[0.08] bg-white/[0.03] text-neutral-300 hover:border-white/20 hover:text-white"}`}
+									>
+										{s.name}
+										<span className={`rounded-full px-1.5 text-xs ${active ? "bg-violet-400/30 text-violet-100" : "bg-white/[0.06] text-neutral-400"}`}>
+											{s.items.length}
+										</span>
+									</a>
+								);
+							})}
+						</nav>
+					</div>
+					{isFiltering && (
+						<div className="flex flex-wrap items-center justify-between gap-2">
+							<ActiveFilters filters={filters} onChange={setFilters} />
+							<span className="ml-auto text-xs text-neutral-400">
+								Showing {resultCount} of {totalItems} items
+							</span>
+						</div>
+					)}
 				</div>
 
 				{visibleSections.length ? (
@@ -170,9 +196,11 @@ const ShopLayout = () => {
 					<StatusMessage
 						icon={SearchX}
 						title="No matches"
-						description={<>Nothing in today&apos;s shop matches &ldquo;{query.trim()}&rdquo;.</>}
+						description={normalized
+							? <>Nothing in today&apos;s shop matches &ldquo;{query.trim()}&rdquo; with these filters.</>
+							: "Nothing in today's shop matches these filters."}
 					>
-						<ActionButton onClick={() => setQuery("")}>Clear search</ActionButton>
+						<ActionButton onClick={clearAll}>Clear search &amp; filters</ActionButton>
 					</StatusMessage>
 				)}
 			</>

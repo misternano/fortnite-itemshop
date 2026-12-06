@@ -7,29 +7,36 @@ import ItemCard from "./ItemCard";
 import PageHeader, { Stat } from "./PageHeader";
 import SearchInput from "./SearchInput";
 import StatusMessage, { ActionButton } from "./StatusMessage";
+import FilterMenu, { ActiveFilters } from "./FilterMenu";
+import { activeFilterCount, applyFilters, emptyFilters } from "@utils";
+import type { ItemFilters } from "@utils";
 import { SectionSkeleton, SkeletonBlock, itemGridClass } from "./Skeleton";
 
 const UpcomingLayout = () => {
 	const { data, error, loading, retry } = useFetchData<Item[]>("upcoming");
 	const [query, setQuery] = useState<string>("");
+	const [filters, setFilters] = useState<ItemFilters>(emptyFilters);
 
 	const items = useMemo(
 		() => (Array.isArray(data) ? data.filter((item) => item.type !== "lego-outfit") : []),
 		[data]
 	);
 	const normalized = query.trim().toLowerCase();
-	const visible = useMemo(
-		() => normalized
-			? items.filter((i) => [i.name, i.readableType, i.rarity.replace(/_/g, " ")].some((v) => v?.toLowerCase().includes(normalized)))
-			: items,
-		[items, normalized]
-	);
+	const visible = useMemo(() => applyFilters(items, filters, normalized), [items, filters, normalized]);
+	const isFiltering = Boolean(normalized) || activeFilterCount(filters) > 0;
+	const clearAll = () => {
+		setQuery("");
+		setFilters(emptyFilters);
+	};
 
 	let content;
 	if (loading) {
 		content = (
 			<>
-				<SkeletonBlock className="h-10 w-full rounded-xl sm:w-80" />
+				<div className="flex gap-2">
+					<SkeletonBlock className="h-10 w-full rounded-xl sm:w-80" />
+					<SkeletonBlock className="h-10 w-24 shrink-0 rounded-xl" />
+				</div>
 				<SectionSkeleton count={16} />
 			</>
 		);
@@ -57,12 +64,18 @@ const UpcomingLayout = () => {
 	} else {
 		content = (
 			<>
-				<div className="sticky top-[65px] z-30 -mx-4 flex items-center gap-3 border-b border-white/[0.04] bg-ink-950/70 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6">
-					<SearchInput value={query} onChange={setQuery} placeholder="Search upcoming items" />
-					{normalized && (
-						<span className="hidden shrink-0 text-sm text-neutral-400 sm:inline">
-							{visible.length} of {items.length}
-						</span>
+				<div className="sticky top-[65px] z-30 -mx-4 flex flex-col gap-3 border-b border-white/[0.04] bg-ink-950/80 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6">
+					<div className="flex w-full gap-2">
+						<SearchInput value={query} onChange={setQuery} placeholder="Search upcoming items" />
+						<FilterMenu items={items} filters={filters} onChange={setFilters} resultCount={visible.length} />
+					</div>
+					{isFiltering && (
+						<div className="flex flex-wrap items-center justify-between gap-2">
+							<ActiveFilters filters={filters} onChange={setFilters} />
+							<span className="ml-auto text-xs text-neutral-400">
+								Showing {visible.length} of {items.length} items
+							</span>
+						</div>
 					)}
 				</div>
 				{visible.length ? (
@@ -86,9 +99,11 @@ const UpcomingLayout = () => {
 					<StatusMessage
 						icon={SearchX}
 						title="No matches"
-						description={<>No upcoming items match &ldquo;{query.trim()}&rdquo;.</>}
+						description={normalized
+							? <>No upcoming items match &ldquo;{query.trim()}&rdquo; with these filters.</>
+							: "No upcoming items match these filters."}
 					>
-						<ActionButton onClick={() => setQuery("")}>Clear search</ActionButton>
+						<ActionButton onClick={clearAll}>Clear search &amp; filters</ActionButton>
 					</StatusMessage>
 				)}
 			</>
