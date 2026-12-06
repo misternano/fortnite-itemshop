@@ -109,7 +109,7 @@ const ItemModal = ({ item, onClose }: ItemModalProps) => {
 					</div>
 					{item.legoAssoc && (
 						<div className="absolute inset-x-0 bottom-4 flex justify-center">
-							<div role="tablist" aria-label="Style" className="flex gap-1 rounded-full border border-white/15 bg-black/40 p-1 backdrop-blur-md">
+							<div role="tablist" aria-label="Style" className="flex gap-1 rounded-full border border-white/[0.15] bg-black/40 p-1 backdrop-blur-md">
 								{(["default", "lego"] as const).map((v) => (
 									<button
 										key={v}

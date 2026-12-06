@@ -4,6 +4,9 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Generated per-component classes for production builds (scripts/class-mangle). */
+@mangled-classes;
+
 * {
     user-select: none;
 }

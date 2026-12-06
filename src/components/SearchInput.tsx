@@ -21,7 +21,7 @@ const SearchInput = ({ value, onChange, placeholder = "Search items" }: SearchIn
 					if (e.key === "Escape") onChange("");
 				}}
 				placeholder={placeholder}
-				className="h-10 w-full select-text rounded-xl border border-white/[0.08] bg-white/[0.04] pl-9 pr-9 text-sm outline-none transition-colors placeholder:text-neutral-500 hover:border-white/15 focus:border-violet-400/60 focus:bg-white/[0.06] [&::-webkit-search-cancel-button]:hidden"
+				className="h-10 w-full select-text rounded-xl border border-white/[0.08] bg-white/[0.04] pl-9 pr-9 text-sm outline-none transition-colors placeholder:text-neutral-500 hover:border-white/[0.15] focus:border-violet-400/60 focus:bg-white/[0.06] [&::-webkit-search-cancel-button]:hidden"
 			/>
 			{value && (
 				<button

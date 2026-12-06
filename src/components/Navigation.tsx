@@ -65,7 +65,7 @@ const Navigation = () => {
 				>
 					<RotateCw size={14} className="hidden stroke-violet-300 min-[400px]:block" />
 					<span className="hidden text-xs uppercase tracking-wider text-neutral-400 md:inline">Resets in</span>
-					<span className="font-mono text-sm tabular-nums" suppressHydrationWarning>
+					<span className="text-sm tabular-nums" suppressHydrationWarning>
 						{remaining === null ? "--:--:--" : formatCountdown(remaining)}
 					</span>
 				</div>

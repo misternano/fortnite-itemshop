@@ -90,7 +90,7 @@ const FilterMenu = ({ items, filters, onChange, resultCount }: FilterMenuProps) 
 				onClick={() => setOpen((prev) => !prev)}
 				aria-expanded={open}
 				aria-haspopup="dialog"
-				className={`flex h-10 items-center gap-2 rounded-xl border px-3.5 text-sm font-medium transition-colors ${open || active ? "border-violet-400/60 bg-violet-500/15" : "border-white/[0.08] bg-white/[0.04] hover:border-white/15 hover:bg-white/[0.06]"}`}
+				className={`flex h-10 items-center gap-2 rounded-xl border px-3.5 text-sm font-medium transition-colors ${open || active ? "border-violet-400/60 bg-violet-500/15" : "border-white/[0.08] bg-white/[0.04] hover:border-white/[0.15] hover:bg-white/[0.06]"}`}
 			>
 				<SlidersHorizontal size={15} className={active ? "stroke-violet-300" : "stroke-neutral-300"} />
 				Filters

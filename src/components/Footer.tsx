@@ -10,7 +10,7 @@ const Footer = () => {
 						fnbr.co
 					</a>
 				</p>
-				<a href="https://nanos.club" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 rounded-lg border border-white/[0.06] bg-white/[0.03] px-3 py-1.5 transition-colors hover:border-white/15 hover:bg-white/[0.06]">
+				<a href="https://nanos.club" target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 rounded-lg border border-white/[0.06] bg-white/[0.03] px-3 py-1.5 transition-colors hover:border-white/[0.15] hover:bg-white/[0.06]">
 					<Zap size={15} className="fill-yellow-500 stroke-yellow-500" />
 					<span>nanos.club</span>
 				</a>

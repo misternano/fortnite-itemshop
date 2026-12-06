@@ -1,10 +1,23 @@
+// In production builds class lists are replaced with generated names (see scripts/class-mangle),
+// so Tailwind scans the transformed source and only emits utilities that are still used directly.
+const mangle = () => require('./scripts/class-mangle');
+const mangleEnabled = process.env.NODE_ENV === 'production' && process.env.MANGLE_CLASSES !== 'false';
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: [
-    './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/components/**/*.{js,ts,jsx,tsx,mdx}',
-    './src/app/**/*.{js,ts,jsx,tsx,mdx}',
-  ],
+  content: {
+    files: [
+      './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
+      './src/components/**/*.{js,ts,jsx,tsx,mdx}',
+      './src/app/**/*.{js,ts,jsx,tsx,mdx}',
+    ],
+    transform: mangleEnabled
+      ? {
+        tsx: (code) => mangle().transform(code, 'Content.tsx').code,
+        jsx: (code) => mangle().transform(code, 'Content.jsx').code,
+      }
+      : {},
+  },
   theme: {
     fontFamily: {
       sans: ['Jost', 'ui-sans-serif', 'system-ui', 'sans-serif'],

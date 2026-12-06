@@ -1,8 +1,7 @@
+const path = require("path");
+const classMangle = require("./scripts/class-mangle");
+
 /** @type {import("next").NextConfig} */
-const nextConfig = {};
-
-module.exports = nextConfig;
-
 module.exports = {
 	images: {
 		remotePatterns: [
@@ -12,5 +11,16 @@ module.exports = {
 				pathname: "**"
 			}
 		]
+	},
+	webpack(config, { dev }) {
+		if (!dev && classMangle.isEnabled()) {
+			config.module.rules.push({
+				test: /\.(tsx|jsx)$/,
+				include: classMangle.SRC,
+				enforce: "pre",
+				use: [{ loader: path.resolve(__dirname, "scripts/class-mangle/loader.js") }]
+			});
+		}
+		return config;
 	}
 };

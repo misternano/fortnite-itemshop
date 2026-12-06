@@ -8,6 +8,15 @@ Welcome to the fortnite item shop Web Viewer project! This project aims to provi
 - **Countdown Timer**: Keep track of when the fortnite item shop refreshes with a built-in countdown timer. Never miss out on new items!
 - **Responsive Design**: Enjoy a seamless browsing experience across different devices and screen sizes, as the web viewer is designed to be responsive and user-friendly.
 
+## Class name mangling
+
+Production builds (`next build`) replace each element's Tailwind class list with one generated class named after its component, e.g. `p-1 rounded-xl hover:outline` in `ItemCard` becomes `itemCard_zwo4`. The CSS for those classes is generated with `@apply`, so only the generated classes ship. `next dev` keeps the normal Tailwind classes.
+
+- Code lives in `scripts/class-mangle/` (a webpack loader, a PostCSS plugin and a Tailwind content transform).
+- Classes used by hand-written CSS in `src/**/*.css` (e.g. `bg-common`, `skeleton`) and `group`/`peer` keep their names.
+- Only `className` attributes and module-level constants ending in `Class` are rewritten. Build class names dynamically from those, not from other strings.
+- Set `MANGLE_CLASSES=false` to build without it.
+
 ## Contributing
 
 Contributions are welcome! If you have any suggestions, bug fixes, or new features to add, please follow these steps:
