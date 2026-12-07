@@ -67,12 +67,6 @@ input::placeholder {
     color: rgb(163 163 163 / 0.7);
 }
 
-/* Lets the browser skip layout and paint for item cards that are off screen (big shops / upcoming). */
-.item-card {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 208px;
-}
-
 /* Fades the edges of scrolling text (see Marquee.tsx). */
 .marquee-fade {
     -webkit-mask-image: linear-gradient(to right, transparent, #000 1.25rem, #000 calc(100% - 1.25rem), transparent);

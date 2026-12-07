@@ -38,7 +38,7 @@ module.exports = {
         'fade-in': 'fade-in 200ms ease-out both',
         'fade-up': 'fade-up 400ms cubic-bezier(0.16, 1, 0.3, 1) both',
         'modal-in': 'modal-in 280ms cubic-bezier(0.16, 1, 0.3, 1) both',
-        'card-progress': 'card-progress 7500ms linear both'
+        'card-progress': 'card-progress 7500ms linear infinite'
       },
       keyframes: {
         marquee: {

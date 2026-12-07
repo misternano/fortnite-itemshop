@@ -34,7 +34,7 @@ const ItemCard = ({ data }: { data: Item }) => {
 
 	return (
 		<>
-			<button ref={cardRef} type="button" onClick={toggleModal} className="item-card group p-1 rounded-xl hover:saturate-[125%] hover:outline relative overflow-hidden">
+			<button ref={cardRef} type="button" onClick={toggleModal} className="group p-1 rounded-xl hover:saturate-[125%] hover:outline relative overflow-hidden">
 				{data.type === "bundle" &&
 					<div title="Bundle" className="z-10 absolute w-7 h-7 top-2 right-2 p-1.5 bg-neutral-800/50 rounded-full backdrop-blur-sm">
 						<svg fill="white" viewBox="0 0 16 16">
@@ -54,10 +54,10 @@ const ItemCard = ({ data }: { data: Item }) => {
 				</div>
 				{data.legoAssoc && (
 					<>
+						{/* Stays mounted and loops; re-creating it on every swap made Safari drop parts of the card. */}
 						<div
-							key={currentImageIndex}
-							onAnimationEnd={nextImage}
-							className="absolute bottom-2 left-3 right-3 h-1 rounded-xl bg-white z-10 origin-left animate-card-progress will-change-transform"
+							onAnimationIteration={nextImage}
+							className="absolute bottom-2 left-3 right-3 h-1 rounded-xl bg-white z-10 origin-left animate-card-progress"
 							style={{ animationDuration: `${intervalDuration}ms`, animationPlayState: inView ? "running" : "paused" }}
 						/>
 						<div className="absolute top-2 left-2 w-[calc(100%-16px)]">
