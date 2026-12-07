@@ -8,11 +8,12 @@ const STATIC_PADDING = 16;
 
 interface MarqueeProps {
 	text: string;
+	active?: boolean;
 	className?: string;
 }
 
 // Text that doesn't fit slides in from past the right edge and out past the left, with both edges faded.
-const Marquee = ({ text, className = "" }: MarqueeProps) => {
+const Marquee = ({ text, active = true, className = "" }: MarqueeProps) => {
 	const boxRef = useRef<HTMLDivElement>(null);
 	const textRef = useRef<HTMLSpanElement>(null);
 	const [duration, setDuration] = useState<number>(0);
@@ -23,9 +24,17 @@ const Marquee = ({ text, className = "" }: MarqueeProps) => {
 		if (!box || !label) return;
 		const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+		let last = "";
 		const measure = () => {
-			const overflowing = label.offsetWidth > box.clientWidth - STATIC_PADDING + 1;
-			setDuration(overflowing && !reduceMotion.matches ? (box.clientWidth + label.offsetWidth) / SPEED : 0);
+			const boxWidth = box.clientWidth;
+			const textWidth = label.offsetWidth;
+			// Off-screen cards skip layout (content-visibility) and report 0; keep the last result.
+			if (!boxWidth || !textWidth) return;
+			const key = `${boxWidth}|${textWidth}|${reduceMotion.matches}`;
+			if (key === last) return;
+			last = key;
+			const overflowing = textWidth > boxWidth - STATIC_PADDING + 1;
+			setDuration(overflowing && !reduceMotion.matches ? (boxWidth + textWidth) / SPEED : 0);
 		};
 
 		measure();
@@ -47,7 +56,7 @@ const Marquee = ({ text, className = "" }: MarqueeProps) => {
 		<div ref={boxRef} className={`overflow-hidden whitespace-nowrap ${scrolling ? "marquee-fade" : "truncate px-2 text-center"} ${className}`}>
 			<span
 				className={scrolling ? "inline-block pl-[100%] animate-marquee" : ""}
-				style={scrolling ? { animationDuration: `${duration}s` } : {}}
+				style={scrolling ? { animationDuration: `${duration}s`, animationPlayState: active ? "running" : "paused" } : {}}
 			>
 				<span ref={textRef} className="inline-block">{text}</span>
 			</span>
