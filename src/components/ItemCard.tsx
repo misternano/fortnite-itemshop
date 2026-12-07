@@ -5,6 +5,7 @@ import type { Item } from "@types";
 import { rarityBackground } from "@utils";
 import VBuckIcon from "./VBuckIcon";
 import ItemModal from "./ItemModal";
+import Marquee from "./Marquee";
 
 const ItemCard = ({ data }: { data: Item }) => {
 	const [isOpen, setIsOpen] = useState<boolean>(false);
@@ -30,7 +31,7 @@ const ItemCard = ({ data }: { data: Item }) => {
 
 	return (
 		<>
-			<button onClick={toggleModal} className="group p-1 rounded-xl hover:saturate-[125%] hover:outline relative overflow-hidden">
+			<button type="button" onClick={toggleModal} className="group p-1 rounded-xl hover:saturate-[125%] hover:outline relative overflow-hidden">
 				{data.type === "bundle" &&
 					<div title="Bundle" className="z-10 absolute w-7 h-7 top-2 right-2 p-1.5 bg-neutral-800/50 rounded-full backdrop-blur-sm">
 						<svg fill="white" viewBox="0 0 16 16">
@@ -38,10 +39,14 @@ const ItemCard = ({ data }: { data: Item }) => {
 						</svg>
 					</div>
 				}
-				<div className={`${rarityBackground ? rarityBackground[data.rarity] : "rarity-common"} rounded-lg object-cover overflow-hidden`}>
+				<div className={`${rarityBackground[data.rarity] ?? "bg-common"} rounded-lg overflow-hidden`}>
 					<img
 						className="w-[200px] h-[200px] group-hover:scale-110 transition-transform"
-						src={data.legoAssoc ? outfitImages[currentImageIndex] : data.images.icon} alt={`${data.name} ${data.readableType}`}
+						src={data.legoAssoc ? outfitImages[currentImageIndex] : data.images.icon}
+						alt={`${data.name} ${data.readableType}`}
+						loading="lazy"
+						decoding="async"
+						draggable={false}
 					/>
 				</div>
 				{data.legoAssoc && (
@@ -54,21 +59,25 @@ const ItemCard = ({ data }: { data: Item }) => {
 						/>
 						<div className="absolute top-2 left-2 w-[calc(100%-16px)]">
 							<div className="w-fit mx-auto p-1.5 px-2 rounded-full flex flex-row gap-2 justify-center bg-neutral-800/25 backdrop-blur">
-								<div className={`${currentImageIndex === 0 ? "bg-white border-2 border-transparent" : "bg-transparent border-2 border-white"} w-2.5 h-2.5 rounded-full transition-all`} />
-								<div className={`${currentImageIndex === 1 ? "bg-white border-2 border-transparent" : "bg-transparent border-2 border-white"} w-2.5 h-2.5 rounded-full transition-all`} />
+								{outfitImages.map((_, index) => (
+									<div
+										key={index}
+										className={`${currentImageIndex === index ? "bg-white border-transparent" : "bg-transparent border-white"} w-2.5 h-2.5 border-2 rounded-full transition-all`}
+									/>
+								))}
 							</div>
 						</div>
 					</>
 				)}
-				<div className="w-[calc(100%-8px)] absolute bottom-1 left-0 translate-x-[4px] transition-all bg-neutral-800/50 group-hover:bg-neutral-800/25 rounded-b-lg">
-					<h3 className={`${data.name.length > 16 && "animate-marquee"} ${!data.priceIcon && "mb-2"} mt-1 px-2 text-2xl text-center whitespace-nowrap leading-tight`}>
-						{data.name}
+				<div className="absolute inset-x-1 bottom-1 transition-all bg-neutral-800/50 group-hover:bg-neutral-800/25 rounded-b-lg">
+					<h3 className={`${data.priceIcon ? "" : "mb-2"} mt-1 text-2xl leading-tight`}>
+						<Marquee text={data.name} />
 					</h3>
 					{data.priceIcon && (
 						<p className="group-hover:opacity-0 group-hover:-translate-y-5 group-hover:-mb-5 transition-all mb-2 flex flex-row gap-1 items-center justify-center">
 							<VBuckIcon size={20} />
 							<span className="text-xl tracking-wider">
-								{data.price}
+								{data.price.toLocaleString()}
 							</span>
 						</p>
 					)}
